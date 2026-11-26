@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Mapster" Version="10.0.14" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.19.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SoundWave.DataAccess\SoundWave.DataAccess.csproj" />
+    <ProjectReference Include="..\SoundWave.Entity\SoundWave.Entity.csproj" />
+    <ProjectReference Include="..\SoundWave.Dto\SoundWave.Dto.csproj" />
+  </ItemGroup>
+
+</Project>
