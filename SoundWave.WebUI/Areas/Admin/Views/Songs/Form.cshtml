@@ -1,0 +1,46 @@
+@model SongSaveDto
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Şarkıyı düzenle" : "Yeni şarkı";
+}
+
+<form class="admin-form" asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : null)" method="post">
+    <div asp-validation-summary="ModelOnly" class="form-errors"></div>
+
+    <div class="field">
+        <label asp-for="Title">Şarkı adı</label>
+        <input asp-for="Title" class="admin-input" />
+        <span asp-validation-for="Title" class="field-error"></span>
+    </div>
+
+    <div class="field">
+        <label for="AlbumId">Albüm</label>
+        @await Component.InvokeAsync("AlbumSelect", new { selectedId = Model.AlbumId })
+        <span asp-validation-for="AlbumId" class="field-error"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="AudioUrl">Ses dosyası linki (mp3)</label>
+        <input asp-for="AudioUrl" class="admin-input" type="url" placeholder="https://..." />
+        <span asp-validation-for="AudioUrl" class="field-error"></span>
+    </div>
+
+    <div class="field-row">
+        <div class="field">
+            <label asp-for="DurationSeconds">Süre (saniye)</label>
+            <input asp-for="DurationSeconds" class="admin-input" type="number" min="1" max="3600" />
+            <span asp-validation-for="DurationSeconds" class="field-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="RequiredLevel">Gereken paket</label>
+            <select asp-for="RequiredLevel" class="admin-input"
+                    asp-items="Html.GetEnumSelectList<SubscriptionLevel>()"></select>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn-pill">@(isEdit ? "Değişiklikleri kaydet" : "Şarkıyı ekle")</button>
+        <a class="btn-ghost" asp-action="Index">Vazgeç</a>
+    </div>
+</form>

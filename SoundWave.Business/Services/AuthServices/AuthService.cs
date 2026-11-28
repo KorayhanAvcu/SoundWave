@@ -20,12 +20,13 @@ public class AuthService(UserManager<AppUser> userManager, ITokenService tokenSe
         if (!passwordOk)
             return null;
 
-        // 3. Kullanıcının rolü (paketi) ne?
+        // 3. Kullanıcının rolleri (paketi + varsa Admin)
         var roles = await userManager.GetRolesAsync(user);
-        var role = roles.FirstOrDefault() ?? nameof(SubscriptionLevel.Free);
+        if (roles.Count == 0)
+            roles = [nameof(SubscriptionLevel.Free)];
 
         // 4. Bilekliği üret ve ver
-        return tokenService.CreateToken(user, role);
+        return tokenService.CreateToken(user, roles);
     }
 
     public async Task<IdentityResult> RegisterAsync(RegisterDto dto)

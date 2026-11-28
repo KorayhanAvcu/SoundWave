@@ -1,0 +1,72 @@
+@model SongBrowseViewModel
+@{
+    ViewData["Title"] = "Şarkılar";
+    var result = Model.Result;
+}
+
+@section Actions {
+    <a class="btn-pill" asp-action="Create">Yeni şarkı</a>
+}
+
+<form class="admin-filter" asp-action="Index" method="get" role="search">
+    <input class="admin-input" type="search" name="search" value="@Model.Search"
+           placeholder="Şarkı, sanatçı veya albüm ara" aria-label="Ara" />
+    <select class="admin-input" name="level" aria-label="Paket">
+        <option value="">Tüm paketler</option>
+        @foreach (var level in Enum.GetValues<SubscriptionLevel>())
+        {
+            <option value="@level" selected="@(Model.Level == level)">@level.GetDisplayName()</option>
+        }
+    </select>
+    <button type="submit" class="btn-ghost">Filtrele</button>
+    @if (Model.IsFiltered)
+    {
+        <a class="link-button" asp-action="Index">Temizle</a>
+    }
+</form>
+
+<p class="admin-muted">@result.TotalCount şarkı bulundu.</p>
+
+@if (result.Items.Count > 0)
+{
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th scope="col">Şarkı</th>
+                    <th scope="col">Paket</th>
+                    <th scope="col" class="num hide-sm">Süre</th>
+                    <th scope="col" class="num hide-sm">Dinlenme</th>
+                    <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var song in result.Items)
+                {
+                    <tr>
+                        <td>
+                            <strong>@song.Title</strong>
+                            <small>@song.AlbumArtistName, @song.AlbumTitle</small>
+                        </td>
+                        <td><span class="tier-chip @LevelUi.TierClass(song.RequiredLevel)">@song.RequiredLevel.GetDisplayName()</span></td>
+                        <td class="num hide-sm">@song.Duration.ToString("m\\:ss")</td>
+                        <td class="num hide-sm">@song.PlayCount</td>
+                        <td>
+                            <div class="row-actions">
+                            <a asp-action="Edit" asp-route-id="@song.Id">Düzenle</a>
+                            <form asp-action="Delete" asp-route-id="@song.Id" method="post"
+                                  data-confirm="“@song.Title” silinsin mi? Bu işlem geri alınamaz.">
+                                <input type="hidden" name="title" value="@song.Title" />
+                                <button type="submit" class="link-button danger">Sil</button>
+                            </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @* Kullanıcı tarafındaki Pager ViewComponent'i aynen kullanılır *@
+    @await Component.InvokeAsync("Pager", new { page = result.Page, totalPages = result.TotalPages, routeValues = Model.RouteValues() })
+}

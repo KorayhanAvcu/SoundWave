@@ -3,6 +3,10 @@
 <nav class="account" aria-label="Hesap">
     @if (Model.IsAuthenticated)
     {
+        @if (Model.IsAdmin)
+        {
+            <a class="link-button" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin paneli</a>
+        }
         <span class="account-name">@Model.UserName</span>
         @if (Model.Level is not null)
         {

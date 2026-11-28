@@ -15,7 +15,8 @@ public class UserBadgeViewComponent : ViewComponent
         {
             IsAuthenticated = user.Identity?.IsAuthenticated == true,
             UserName = user.Identity?.Name ?? string.Empty,
-            Level = user.GetSubscriptionLevel()
+            Level = user.GetSubscriptionLevel(),
+            IsAdmin = user.IsAdmin()
         };
 
         return View(model);

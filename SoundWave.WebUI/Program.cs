@@ -54,10 +54,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 return Task.CompletedTask;
             },
 
-            // 403: paket yetersiz → Paket yükselt sayfasına
+            // 403: admin olmayan /Admin'e girerse ana sayfaya,
+            //      paketi yetmeyen şarkıya girerse Paket yükselt sayfasına
             OnForbidden = context =>
             {
-                context.Response.Redirect("/Auth/AccessDenied");
+                var target = context.Request.Path.StartsWithSegments("/Admin") ? "/" : "/Auth/AccessDenied";
+                context.Response.Redirect(target);
                 return Task.CompletedTask;
             }
         };
@@ -89,6 +91,12 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// Area route'u default'tan ÖNCE olmalı: /Admin/Songs/Edit/5
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}")
+    .WithStaticAssets();
 
 app.MapControllerRoute(
     name: "default",

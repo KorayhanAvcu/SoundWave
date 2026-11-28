@@ -23,6 +23,19 @@
                 SoundWave
             </a>
 
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+                var action = ViewContext.RouteData.Values["action"]?.ToString();
+                var onDiscover = controller == "Home" && action == "Index";
+                var onBrowse = controller == "Song" && action == "Index";
+
+                <nav class="main-nav" aria-label="Ana menü">
+                    <a asp-controller="Home" asp-action="Index" class="@(onDiscover ? "is-active" : "")" aria-current="@(onDiscover ? "page" : null)">Keşfet</a>
+                    <a asp-controller="Song" asp-action="Index" class="@(onBrowse ? "is-active" : "")" aria-current="@(onBrowse ? "page" : null)">Tüm şarkılar</a>
+                </nav>
+            }
+
             @await Component.InvokeAsync("UserBadge")
         </div>
     </header>

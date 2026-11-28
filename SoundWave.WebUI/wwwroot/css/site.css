@@ -328,6 +328,17 @@ a { color: var(--standard); }
 
 .track-title { font-weight: 700; }
 
+/* Şarkı adı + paket rozeti aynı satırda; uzun adlar "…" ile kısalır, rozet hep görünür */
+.track-headline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.track-headline .track-title { min-width: 0; }
+.track-badge { flex: none; padding: 1px 9px; font-size: 0.72rem; }
+
 .track-artist {
     color: var(--muted);
     font-size: 0.9rem;
@@ -380,6 +391,166 @@ a { color: var(--standard); }
 .unlock-btn svg { width: 14px; height: 14px; }
 
 .empty-state { color: var(--muted); font-size: 1.1rem; }
+
+/* ---------- Ana menü ---------- */
+
+.main-nav {
+    display: flex;
+    gap: 4px;
+    margin-right: auto;
+    margin-left: 20px;
+}
+
+.main-nav a {
+    padding: 7px 14px;
+    border-radius: 999px;
+    color: var(--muted);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.main-nav a:hover { color: var(--ink); }
+.main-nav a.is-active { background: var(--ink); color: #fff; }
+
+/* ---------- Arama ---------- */
+
+.search-bar {
+    display: flex;
+    gap: 8px;
+    max-width: 560px;
+    padding: 6px;
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    transition: border-color 0.15s ease;
+}
+
+.search-bar:focus-within { border-color: var(--ink); }
+
+.search-bar input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 14px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+}
+
+.search-bar input:focus { outline: none; }
+.search-bar .btn-pill { padding-block: 8px; }
+
+.hero-search { margin-bottom: 36px; }
+
+/* Keşfet rafında parça sayısı */
+.tier-head .shelf-more {
+    margin-left: auto;
+    color: var(--tier);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.tier-head .tier-lock + .shelf-more { margin-left: 0; }
+
+/* ---------- Tüm şarkılar ---------- */
+
+.browse-head { margin-bottom: 28px; }
+
+.browse-title {
+    margin: 0 0 20px;
+    font-size: clamp(2rem, 4.6vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+}
+
+.filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 15px;
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.filter-chip svg { width: 13px; height: 13px; opacity: 0.6; }
+.filter-chip:hover { border-color: var(--tier); color: var(--ink); }
+
+.filter-chip.is-active {
+    border-color: var(--tier);
+    background: var(--tier);
+    color: #fff;
+}
+
+.browse-count {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    margin: 0 0 8px;
+    color: var(--muted);
+}
+
+.browse-empty p { margin: 0 0 16px; }
+
+/* Farklı paketler aynı listede: her satır kendi rengini taşır */
+.browse-head ~ .tracks .track { border-left: 3px solid var(--tier); border-radius: 4px 14px 14px 4px; }
+
+/* ---------- Sayfalama (Pager) ---------- */
+
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 36px;
+}
+
+.pager-pages {
+    display: flex;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pager-num,
+.pager-gap {
+    display: grid;
+    place-items: center;
+    min-width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.pager-num { color: var(--ink); text-decoration: none; }
+.pager-num:hover { background: var(--surface); color: var(--ink); }
+.pager-num.is-current { background: var(--ink); color: #fff; }
+.pager-gap { color: var(--muted); }
+
+.pager-step {
+    padding: 8px 16px;
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.pager-step:hover { border-color: var(--ink); color: var(--ink); }
 
 /* ---------- Çalma sayfası ---------- */
 
@@ -717,6 +888,9 @@ a { color: var(--standard); }
 
 @media (max-width: 720px) {
     .ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; }
+
+    .main-nav { order: 3; width: 100%; margin: 0 0 10px; }
+    .tier-head .shelf-more { margin-left: 0; width: 100%; }
 
     .track {
         grid-template-columns: 48px minmax(0, 1fr) auto;

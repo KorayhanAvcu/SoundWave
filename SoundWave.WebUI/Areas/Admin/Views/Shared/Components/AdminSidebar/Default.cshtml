@@ -1,0 +1,33 @@
+@model List<SidebarItem>
+
+<aside class="sidebar">
+    <a class="sidebar-brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+            <rect x="2" y="11" width="3" height="6" rx="1.5" fill="var(--free)" />
+            <rect x="8" y="7" width="3" height="14" rx="1.5" fill="var(--standard)" />
+            <rect x="14" y="3" width="3" height="22" rx="1.5" fill="var(--premium)" />
+            <rect x="20" y="8" width="3" height="12" rx="1.5" fill="var(--diamond)" />
+        </svg>
+        <span>SoundWave <small>Admin</small></span>
+    </a>
+
+    <nav class="sidebar-nav" aria-label="Yönetim menüsü">
+        @foreach (var item in Model)
+        {
+            <a asp-area="Admin" asp-controller="@item.Controller" asp-action="Index"
+               class="@(item.IsActive ? "is-active" : "")"
+               aria-current="@(item.IsActive ? "page" : null)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="@item.Icon" /></svg>
+                @item.Text
+            </a>
+        }
+    </nav>
+
+    <div class="sidebar-foot">
+        <span class="sidebar-user">@User.Identity?.Name</span>
+        <a asp-area="" asp-controller="Home" asp-action="Index">Siteye dön</a>
+        <form asp-area="" asp-controller="Auth" asp-action="Logout" method="post">
+            <button type="submit" class="link-button">Çıkış yap</button>
+        </form>
+    </div>
+</aside>

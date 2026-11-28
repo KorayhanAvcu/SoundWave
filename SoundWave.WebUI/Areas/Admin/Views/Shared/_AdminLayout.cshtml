@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | SoundWave Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="admin">
+    <div class="admin-shell">
+        @await Component.InvokeAsync("AdminSidebar")
+
+        <main class="admin-main">
+            <header class="admin-head">
+                <h1>@ViewData["Title"]</h1>
+                @await RenderSectionAsync("Actions", required: false)
+            </header>
+
+            @if (TempData["Message"] is string message)
+            {
+                <p class="admin-flash" role="status">@message</p>
+            }
+
+            @RenderBody()
+        </main>
+    </div>
+
+    <script>
+        // data-confirm olan formlar göndermeden önce onay ister (örn. Sil)
+        document.addEventListener("submit", (event) => {
+            const message = event.target.dataset.confirm;
+            if (message && !confirm(message)) event.preventDefault();
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

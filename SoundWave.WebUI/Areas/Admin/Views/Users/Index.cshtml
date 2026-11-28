@@ -1,0 +1,55 @@
+@model List<AdminUserDto>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+}
+
+<p class="admin-muted">@Model.Count kullanıcı. Paket değişikliği, kullanıcı tekrar giriş yapınca geçerli olur.</p>
+
+<div class="table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th scope="col">Kullanıcı</th>
+                <th scope="col" class="hide-sm">Şu anki paket</th>
+                <th scope="col">Paketi değiştir</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>
+                        <strong>@user.UserName</strong>
+                        @if (user.IsAdmin)
+                        {
+                            <span class="admin-tag">Admin</span>
+                        }
+                        <small>@user.Email</small>
+                    </td>
+                    <td class="hide-sm">
+                        @if (user.Package is { } package)
+                        {
+                            <span class="tier-chip @LevelUi.TierClass(package)">@package.GetDisplayName()</span>
+                        }
+                        else
+                        {
+                            <span class="admin-muted">Yok</span>
+                        }
+                    </td>
+                    <td>
+                        <form class="inline-form" asp-action="ChangePackage" asp-route-id="@user.Id" method="post">
+                            <input type="hidden" name="userName" value="@user.UserName" />
+                            <select class="admin-input" name="package" aria-label="@user.UserName için yeni paket">
+                                @foreach (var level in Enum.GetValues<SubscriptionLevel>())
+                                {
+                                    <option value="@level" selected="@(user.Package == level)">@level.GetDisplayName()</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn-ghost">Kaydet</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

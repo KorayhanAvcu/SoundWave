@@ -1,0 +1,48 @@
+@model SongListDto
+@{
+    var isOpen = User.CanListen(Model.RequiredLevel);
+}
+
+<li class="track @LevelUi.TierClass(Model.RequiredLevel) @(isOpen ? "" : "is-locked")">
+    <img class="track-cover" src="@Model.AlbumCoverImageUrl" alt="" width="56" height="56" loading="lazy" />
+
+    <div>
+        <span class="track-headline">
+            <span class="track-title">@Model.Title</span>
+            @* Paket rozeti: Free / Standard / Premium / Diamond *@
+            <span class="tier-chip track-badge">@Model.RequiredLevel</span>
+        </span>
+        <span class="track-artist">@Model.AlbumArtistName<span class="track-album">@Model.AlbumTitle</span></span>
+    </div>
+
+    <span class="wave" aria-hidden="true">
+        @foreach (var height in LevelUi.Waveform(Model.Id, Model.RequiredLevel))
+        {
+            <span style="--h:@height%"></span>
+        }
+    </span>
+
+    <span class="track-time">@Model.Duration.ToString("m\\:ss")</span>
+
+    <span class="track-action">
+        @if (isOpen)
+        {
+            <a class="play-btn"
+               asp-controller="Song"
+               asp-action="@LevelUi.ListenAction(Model.RequiredLevel)"
+               asp-route-id="@Model.Id"
+               aria-label="@Model.Title parçasını çal">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
+                Çal
+            </a>
+        }
+        else
+        {
+            <a class="unlock-btn" asp-controller="Auth" asp-action="AccessDenied"
+               aria-label="@Model.Title: @Model.RequiredLevel.GetDisplayName() paketiyle açılır">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>
+                Kilidi aç
+            </a>
+        }
+    </span>
+</li>

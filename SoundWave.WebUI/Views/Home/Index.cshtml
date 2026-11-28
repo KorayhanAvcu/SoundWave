@@ -1,77 +1,48 @@
-﻿@model List<SongListDto>
+﻿@model DiscoverViewModel
 @{
     ViewData["Title"] = "Keşfet";
-    var unlockedCount = Model.Count(s => User.CanListen(s.RequiredLevel));
-    var groups = Model.GroupBy(s => s.RequiredLevel).OrderBy(g => g.Key);
+    var unlockedCount = Model.Shelves
+        .Where(s => User.CanListen(s.Level))
+        .Sum(s => s.Songs.TotalCount);
 }
 
 <section class="hero">
     <p class="hero-hello">Merhaba @User.Identity?.Name,</p>
-    <h1 class="hero-title">@Model.Count parçanın @unlockedCount tanesi senin için açık.</h1>
+    <h1 class="hero-title">@Model.TotalCount parçanın @unlockedCount tanesi senin için açık.</h1>
+
+    <form class="search-bar hero-search" asp-controller="Song" asp-action="Index" method="get" role="search">
+        <label class="visually-hidden" for="hero-search">Şarkı, sanatçı veya albüm ara</label>
+        <input id="hero-search" type="search" name="search" placeholder="Şarkı, sanatçı veya albüm ara" autocomplete="off" />
+        <button type="submit" class="btn-pill">Ara</button>
+    </form>
 
     @await Component.InvokeAsync("TierLadder")
 </section>
 
-@if (!Model.Any())
+@if (Model.TotalCount == 0)
 {
     <p class="empty-state">Henüz parça eklenmemiş. API'yi çalıştırınca örnek parçalar otomatik eklenir.</p>
 }
 
-@foreach (var group in groups)
+@foreach (var shelf in Model.Shelves.Where(s => s.Songs.TotalCount > 0))
 {
-    var isOpen = User.CanListen(group.Key);
+    var isOpen = User.CanListen(shelf.Level);
 
-    <section class="tier-section @LevelUi.TierClass(group.Key)" aria-labelledby="tier-@((int)group.Key)">
+    <section class="tier-section @LevelUi.TierClass(shelf.Level)" aria-labelledby="tier-@((int)shelf.Level)">
         <header class="tier-head">
-            <h2 id="tier-@((int)group.Key)">@group.Key.GetDisplayName()</h2>
-            <p>@LevelUi.Quality(group.Key)</p>
+            <h2 id="tier-@((int)shelf.Level)">@shelf.Level.GetDisplayName()</h2>
+            <p>@LevelUi.Quality(shelf.Level)</p>
             @if (!isOpen)
             {
-                <p class="tier-lock">@group.Key.GetDisplayName() paketiyle açılır</p>
+                <p class="tier-lock">@shelf.Level.GetDisplayName() paketiyle açılır</p>
             }
+            <p class="shelf-more">@shelf.Songs.TotalCount parça</p>
         </header>
 
         <ul class="tracks">
-            @foreach (var song in group)
+            @foreach (var song in shelf.Songs.Items)
             {
-                <li class="track @(isOpen ? "" : "is-locked")">
-                    <img class="track-cover" src="@song.AlbumCoverImageUrl" alt="" width="56" height="56" loading="lazy" />
-
-                    <div>
-                        <span class="track-title">@song.Title</span>
-                        <span class="track-artist">@song.AlbumArtistName<span class="track-album">@song.AlbumTitle</span></span>
-                    </div>
-
-                    <span class="wave" aria-hidden="true">
-                        @foreach (var height in LevelUi.Waveform(song.Id, song.RequiredLevel))
-                        {
-                            <span style="--h:@height%"></span>
-                        }
-                    </span>
-
-                    <span class="track-time">@song.Duration.ToString("m\\:ss")</span>
-
-                    <span class="track-action">
-                        @if (isOpen)
-                        {
-                            <a class="play-btn"
-                               asp-controller="Song"
-                               asp-action="@LevelUi.ListenAction(song.RequiredLevel)"
-                               asp-route-id="@song.Id"
-                               aria-label="@song.Title parçasını çal">
-                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
-                                Çal
-                            </a>
-                        }
-                        else
-                        {
-                            <a class="unlock-btn" asp-controller="Auth" asp-action="AccessDenied">
-                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>
-                                Kilidi aç
-                            </a>
-                        }
-                    </span>
-                </li>
+                @await Component.InvokeAsync("TrackRow", new { song })
             }
         </ul>
     </section>

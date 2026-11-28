@@ -1,0 +1,65 @@
+@model AdminStatsDto
+@{
+    ViewData["Title"] = "Genel bakış";
+    var maxSongs = Math.Max(1, Model.SongsPerLevel.Values.DefaultIfEmpty(0).Max());
+    var maxUsers = Math.Max(1, Model.UsersPerLevel.Values.DefaultIfEmpty(0).Max());
+}
+
+<section class="stat-grid">
+    @await Component.InvokeAsync("StatCard", new { label = "Şarkı", value = Model.SongCount })
+    @await Component.InvokeAsync("StatCard", new { label = "Kullanıcı", value = Model.UserCount })
+    @await Component.InvokeAsync("StatCard", new { label = "Toplam dinlenme", value = Model.TotalPlays })
+</section>
+
+<section class="admin-panels">
+    <div class="admin-panel">
+        <h2>Pakete göre</h2>
+        <table class="level-table">
+            <thead>
+                <tr><th scope="col">Paket</th><th scope="col">Şarkı</th><th scope="col">Kullanıcı</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var level in Enum.GetValues<SubscriptionLevel>())
+                {
+                    var songs = Model.SongsPerLevel.GetValueOrDefault(level);
+                    var users = Model.UsersPerLevel.GetValueOrDefault(level);
+
+                    <tr class="@LevelUi.TierClass(level)">
+                        <th scope="row"><span class="tier-chip">@level.GetDisplayName()</span></th>
+                        <td>
+                            <span class="meter"><span style="width:@(songs * 100 / maxSongs)%"></span></span>
+                            @songs
+                        </td>
+                        <td>
+                            <span class="meter"><span style="width:@(users * 100 / maxUsers)%"></span></span>
+                            @users
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-panel">
+        <h2>En çok dinlenenler</h2>
+        @if (Model.TopSongs.Count == 0)
+        {
+            <p class="admin-muted">Henüz dinlenen şarkı yok. Bir şarkı çalındığında burada görünür.</p>
+        }
+        else
+        {
+            <ol class="top-list">
+                @foreach (var song in Model.TopSongs)
+                {
+                    <li class="@LevelUi.TierClass(song.RequiredLevel)">
+                        <span>
+                            <strong>@song.Title</strong>
+                            <small>@song.AlbumArtistName</small>
+                        </span>
+                        <span class="top-plays">@song.PlayCount dinlenme</span>
+                    </li>
+                }
+            </ol>
+        }
+    </div>
+</section>

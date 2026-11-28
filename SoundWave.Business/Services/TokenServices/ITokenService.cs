@@ -5,6 +5,6 @@ namespace SoundWave.Business.Services.TokenServices
 {
     public interface ITokenService
     {
-        TokenResponseDto CreateToken(AppUser user, string role);
+        TokenResponseDto CreateToken(AppUser user, IEnumerable<string> roles);
     }
 }

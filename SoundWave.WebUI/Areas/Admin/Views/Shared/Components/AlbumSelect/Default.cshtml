@@ -1,0 +1,14 @@
+@model AlbumSelectModel
+
+<select id="AlbumId" name="AlbumId" class="admin-input">
+    <option value="0">Albüm seç</option>
+    @foreach (var group in Model.Albums.GroupBy(a => a.ArtistName))
+    {
+        <optgroup label="@group.Key">
+            @foreach (var album in group)
+            {
+                <option value="@album.Id" selected="@(album.Id == Model.SelectedId)">@album.Title</option>
+            }
+        </optgroup>
+    }
+</select>

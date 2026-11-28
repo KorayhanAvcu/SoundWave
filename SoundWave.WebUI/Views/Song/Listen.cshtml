@@ -6,7 +6,11 @@
 
 <a class="back-link" asp-controller="Home" asp-action="Index">Keşfet'e dön</a>
 
-<article class="player @LevelUi.TierClass(Model.RequiredLevel)" data-player>
+@* data-played-url: player.js çalmaya başlayınca buraya fetch ile POST atar *@
+<article class="player @LevelUi.TierClass(Model.RequiredLevel)" data-player
+         data-played-url="@Url.Action("Played", "Song", new { id = Model.Id })">
+    @Html.AntiForgeryToken()
+
     <img class="player-cover" src="@Model.AlbumCoverImageUrl" alt="@Model.Title albüm kapağı" width="420" height="420" />
 
     <div>

@@ -1,0 +1,10 @@
+@model StatCardModel
+
+<div class="stat-card">
+    <span class="stat-label">@Model.Label</span>
+    <strong class="stat-value">@Model.Value.ToString("N0")</strong>
+    @if (Model.Note is not null)
+    {
+        <span class="stat-note">@Model.Note</span>
+    }
+</div>

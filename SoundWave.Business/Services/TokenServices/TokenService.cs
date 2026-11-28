@@ -18,16 +18,18 @@ namespace SoundWave.Business.Services.TokenServices
     {
         private readonly JwtSettings _settings = options.Value;
 
-        public TokenResponseDto CreateToken(AppUser user, string role)
+        public TokenResponseDto CreateToken(AppUser user, IEnumerable<string> roles)
         {
             // 1. Token'ın içine yazılacak bilgiler
             List<Claim> claims =
             [
                 new(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new(ClaimTypes.Name, user.UserName!),
-                new(ClaimTypes.Email, user.Email!),
-                new(ClaimTypes.Role, role)
+                new(ClaimTypes.Email, user.Email!)
             ];
+
+            // Her rol için ayrı bir claim (örn. Admin + Diamond)
+            claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
             // 2. Gizli anahtarla imza bilgisi
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.Key));

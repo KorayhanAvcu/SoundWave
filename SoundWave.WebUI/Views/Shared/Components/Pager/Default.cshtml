@@ -1,0 +1,34 @@
+@model PagerViewModel
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="pager" aria-label="Sayfalar">
+        @if (Model.Page > 1)
+        {
+            <a class="pager-step" asp-action="Index" asp-all-route-data="Model.RouteFor(Model.Page - 1)" rel="prev">Önceki</a>
+        }
+
+        <ol class="pager-pages">
+            @foreach (var item in Model.Items)
+            {
+                if (item is null)
+                {
+                    <li class="pager-gap" aria-hidden="true">…</li>
+                }
+                else if (item == Model.Page)
+                {
+                    <li><span class="pager-num is-current" aria-current="page">@item</span></li>
+                }
+                else
+                {
+                    <li><a class="pager-num" asp-action="Index" asp-all-route-data="Model.RouteFor(item.Value)" aria-label="Sayfa @item">@item</a></li>
+                }
+            }
+        </ol>
+
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a class="pager-step" asp-action="Index" asp-all-route-data="Model.RouteFor(Model.Page + 1)" rel="next">Sonraki</a>
+        }
+    </nav>
+}

@@ -1,0 +1,369 @@
+/* ==========================================================
+   SoundWave Admin: renkler ve fontlar site.css'ten gelir.
+   Sol: koyu sidebar, sağ: içerik.
+   ========================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.admin-shell {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+/* ---------- Sidebar (AdminSidebar ViewComponent) ---------- */
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    height: 100vh;
+    padding: 24px 16px;
+    background: var(--ink);
+    color: #fff;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px;
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+}
+
+.sidebar-brand:hover { color: #fff; }
+.sidebar-brand svg { width: 26px; height: 26px; }
+.sidebar-brand small { color: #A9A6CC; font-weight: 600; }
+
+.sidebar-nav { display: grid; gap: 4px; }
+
+.sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: #CFCDE6;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.sidebar-nav svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.sidebar-nav a:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+
+.sidebar-nav a.is-active {
+    background: #fff;
+    color: var(--ink);
+}
+
+.sidebar-foot {
+    display: grid;
+    gap: 6px;
+    margin-top: auto;
+    padding: 16px 12px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sidebar-user { font-weight: 700; }
+.sidebar-foot a { color: #CFCDE6; text-decoration: none; }
+.sidebar-foot a:hover { color: #fff; }
+.sidebar-foot form { margin: 0; }
+.sidebar-foot .link-button { padding: 0; color: #CFCDE6; }
+.sidebar-foot .link-button:hover { color: #fff; }
+
+/* ---------- İçerik ---------- */
+
+/* İçerik, sidebar'dan sonra kalan tüm genişliği kullanır */
+.admin-main {
+    width: 100%;
+    min-width: 0;
+    padding: 36px clamp(16px, 3vw, 48px) 64px;
+}
+
+.admin-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.admin-head h1 {
+    margin: 0;
+    font-size: 2.1rem;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+}
+
+.admin-flash {
+    margin: 0 0 20px;
+    padding: 12px 16px;
+    border-left: 4px solid var(--standard);
+    border-radius: 6px 12px 12px 6px;
+    background: var(--surface);
+    font-weight: 600;
+}
+
+.admin-muted { color: var(--muted); }
+
+/* ---------- Dashboard (StatCard ViewComponent) ---------- */
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.stat-card {
+    display: grid;
+    gap: 2px;
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+.stat-label { color: var(--muted); font-weight: 600; }
+
+.stat-value {
+    font-size: 2.6rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-note { color: var(--muted); font-size: 0.85rem; }
+
+.admin-panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 14px;
+}
+
+.admin-panel {
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+.admin-panel h2 {
+    margin: 0 0 14px;
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.level-table { width: 100%; border-collapse: collapse; }
+
+.level-table th,
+.level-table td {
+    padding: 9px 6px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+}
+
+.level-table thead th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+.level-table tbody tr:last-child > * { border-bottom: 0; }
+
+.meter {
+    display: inline-block;
+    width: 70px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 999px;
+    background: var(--line);
+    overflow: hidden;
+    vertical-align: middle;
+}
+
+.meter > span {
+    display: block;
+    height: 100%;
+    background: var(--tier);
+}
+
+.top-list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.top-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-left: 12px;
+    border-left: 3px solid var(--tier);
+}
+
+.top-list strong,
+.top-list small { display: block; }
+.top-list small { color: var(--muted); }
+.top-plays { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ---------- Form ve tablo ---------- */
+
+.admin-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+}
+
+.admin-input:focus { outline: none; border-color: var(--ink); }
+
+.admin-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.admin-filter input { flex: 1 1 260px; width: auto; }
+.admin-filter select { flex: 0 0 180px; width: auto; }
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+.admin-table { width: 100%; border-collapse: collapse; }
+
+.admin-table th,
+.admin-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.admin-table thead th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+.admin-table tbody tr:last-child td { border-bottom: 0; }
+.admin-table tbody tr:hover { background: var(--bg); }
+.admin-table small { display: block; color: var(--muted); }
+.admin-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.row-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+    white-space: nowrap;
+}
+
+.row-actions a { font-weight: 600; text-decoration: none; }
+.row-actions form { margin: 0; }
+.link-button.danger { color: var(--premium); }
+.link-button.danger:hover { color: #A8164A; }
+
+.admin-tag {
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.inline-form {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+}
+
+.inline-form select { width: 150px; }
+.inline-form .btn-ghost { padding: 8px 16px; }
+
+.admin-form {
+    max-width: 960px;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+.field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+/* ---------- Mobil: sidebar üstte yatay menü olur ---------- */
+
+@media (max-width: 860px) {
+    /* Sidebar üstte, içeriği kadar yer kaplar; kalan yükseklik içeriğe gider */
+    .admin-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+
+    .sidebar {
+        position: static;
+        height: auto;
+        gap: 14px;
+        padding: 16px;
+    }
+
+    .sidebar-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sidebar-nav a { flex-direction: column; gap: 4px; padding: 8px 4px; font-size: 0.85rem; text-align: center; }
+    .admin-filter input,
+    .admin-filter select,
+    .admin-filter button { flex: 1 1 100%; }
+    .sidebar-foot { grid-auto-flow: column; justify-content: start; gap: 16px; padding-top: 12px; }
+
+    .admin-main { padding: 24px 16px 48px; }
+    .stat-grid,
+    .admin-panels,
+    .field-row { grid-template-columns: 1fr; }
+}
+
+/* ---------- Telefon: tablolarda ikincil sütunları gizle ---------- */
+
+@media (max-width: 640px) {
+    .admin-table .hide-sm { display: none; }
+    .row-actions { gap: 8px; }
+    .admin-table th,
+    .admin-table td { padding: 12px 10px; }
+    .inline-form { flex-wrap: wrap; }
+    .inline-form select { width: 100%; }
+}

@@ -1,0 +1,83 @@
+@model SongBrowseViewModel
+@{
+    ViewData["Title"] = "Tüm şarkılar";
+    var result = Model.Result;
+    var first = (result.Page - 1) * result.PageSize + 1;
+    var last = first + result.Items.Count - 1;
+}
+
+<section class="browse-head">
+    <h1 class="browse-title">Tüm şarkılar</h1>
+
+    <form class="search-bar" asp-action="Index" method="get" role="search">
+        <label class="visually-hidden" for="browse-search">Şarkı, sanatçı veya albüm ara</label>
+        <input id="browse-search" type="search" name="search" value="@Model.Search"
+               placeholder="Şarkı, sanatçı veya albüm ara" autocomplete="off" />
+        @if (Model.Level is not null)
+        {
+            <input type="hidden" name="level" value="@Model.Level" />
+        }
+        <button type="submit" class="btn-pill">Ara</button>
+    </form>
+
+    <nav class="filter-chips" aria-label="Pakete göre filtrele">
+        <a class="filter-chip @(Model.Level is null ? "is-active" : "")"
+           asp-action="Index" asp-route-search="@Model.Search"
+           aria-current="@(Model.Level is null ? "true" : null)">Tümü</a>
+
+        @foreach (var level in Enum.GetValues<SubscriptionLevel>())
+        {
+            var active = Model.Level == level;
+            <a class="filter-chip @LevelUi.TierClass(level) @(active ? "is-active" : "")"
+               asp-action="Index" asp-route-search="@Model.Search" asp-route-level="@level"
+               aria-current="@(active ? "true" : null)">
+                @level.GetDisplayName()
+                @if (!User.CanListen(level))
+                {
+                    <svg viewBox="0 0 16 16" aria-label="kilitli"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>
+                }
+            </a>
+        }
+    </nav>
+</section>
+
+@if (result.TotalCount == 0)
+{
+    <div class="empty-state browse-empty">
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <p>“@Model.Search” ile eşleşen parça yok. Başka bir şarkı, sanatçı ya da albüm adı dene.</p>
+        }
+        else
+        {
+            <p>Bu pakette henüz parça yok.</p>
+        }
+        <a class="btn-ghost" asp-action="Index">Tüm şarkıları göster</a>
+    </div>
+}
+else
+{
+    <p class="browse-count" aria-live="polite">
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <span>“@Model.Search” için @result.TotalCount sonuç, @first–@last arası gösteriliyor.</span>
+        }
+        else
+        {
+            <span>@result.TotalCount parçadan @first–@last arası gösteriliyor.</span>
+        }
+        @if (Model.IsFiltered)
+        {
+            <a class="link-button" asp-action="Index">Filtreleri temizle</a>
+        }
+    </p>
+
+    <ul class="tracks">
+        @foreach (var song in result.Items)
+        {
+            @await Component.InvokeAsync("TrackRow", new { song })
+        }
+    </ul>
+
+    @await Component.InvokeAsync("Pager", new { page = result.Page, totalPages = result.TotalPages, routeValues = Model.RouteValues() })
+}
