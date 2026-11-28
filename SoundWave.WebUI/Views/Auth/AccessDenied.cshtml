@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "Paketini yükselt";
+    var current = User.GetSubscriptionLevel();
+}
+
+<section class="denied">
+    <div class="denied-lock" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M7 10.5V7.5a5 5 0 0 1 10 0v3M5.5 10.5h13v10h-13z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+    </div>
+
+    <h1 class="denied-title">Bu içeriği dinlemek için paketinizi yükseltin</h1>
+
+    <p class="denied-text">
+        @if (current is not null)
+        {
+            @:Şu an @current.Value.GetDisplayName() paketindesin. Her paket, altındaki paketlerin tüm parçalarını da içerir.
+        }
+        else
+        {
+            @:Bu parçayı dinlemek için giriş yapman gerekiyor.
+        }
+    </p>
+
+    @await Component.InvokeAsync("TierLadder")
+
+    <div class="denied-actions">
+        <a class="btn-pill" asp-controller="Home" asp-action="Index">Keşfet'e dön</a>
+        <form asp-controller="Auth" asp-action="Logout" method="post">
+            <button type="submit" class="btn-ghost">Başka hesapla giriş yap</button>
+        </form>
+    </div>
+</section>

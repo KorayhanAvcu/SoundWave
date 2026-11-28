@@ -1,8 +1,78 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model List<SongListDto>
+@{
+    ViewData["Title"] = "Keşfet";
+    var unlockedCount = Model.Count(s => User.CanListen(s.RequiredLevel));
+    var groups = Model.GroupBy(s => s.RequiredLevel).OrderBy(g => g.Key);
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero">
+    <p class="hero-hello">Merhaba @User.Identity?.Name,</p>
+    <h1 class="hero-title">@Model.Count parçanın @unlockedCount tanesi senin için açık.</h1>
+
+    @await Component.InvokeAsync("TierLadder")
+</section>
+
+@if (!Model.Any())
+{
+    <p class="empty-state">Henüz parça eklenmemiş. API'yi çalıştırınca örnek parçalar otomatik eklenir.</p>
+}
+
+@foreach (var group in groups)
+{
+    var isOpen = User.CanListen(group.Key);
+
+    <section class="tier-section @LevelUi.TierClass(group.Key)" aria-labelledby="tier-@((int)group.Key)">
+        <header class="tier-head">
+            <h2 id="tier-@((int)group.Key)">@group.Key.GetDisplayName()</h2>
+            <p>@LevelUi.Quality(group.Key)</p>
+            @if (!isOpen)
+            {
+                <p class="tier-lock">@group.Key.GetDisplayName() paketiyle açılır</p>
+            }
+        </header>
+
+        <ul class="tracks">
+            @foreach (var song in group)
+            {
+                <li class="track @(isOpen ? "" : "is-locked")">
+                    <img class="track-cover" src="@song.AlbumCoverImageUrl" alt="" width="56" height="56" loading="lazy" />
+
+                    <div>
+                        <span class="track-title">@song.Title</span>
+                        <span class="track-artist">@song.AlbumArtistName<span class="track-album">@song.AlbumTitle</span></span>
+                    </div>
+
+                    <span class="wave" aria-hidden="true">
+                        @foreach (var height in LevelUi.Waveform(song.Id, song.RequiredLevel))
+                        {
+                            <span style="--h:@height%"></span>
+                        }
+                    </span>
+
+                    <span class="track-time">@song.Duration.ToString("m\\:ss")</span>
+
+                    <span class="track-action">
+                        @if (isOpen)
+                        {
+                            <a class="play-btn"
+                               asp-controller="Song"
+                               asp-action="@LevelUi.ListenAction(song.RequiredLevel)"
+                               asp-route-id="@song.Id"
+                               aria-label="@song.Title parçasını çal">
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
+                                Çal
+                            </a>
+                        }
+                        else
+                        {
+                            <a class="unlock-btn" asp-controller="Auth" asp-action="AccessDenied">
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>
+                                Kilidi aç
+                            </a>
+                        }
+                    </span>
+                </li>
+            }
+        </ul>
+    </section>
+}

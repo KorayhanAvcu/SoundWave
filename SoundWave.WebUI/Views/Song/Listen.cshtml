@@ -1,0 +1,45 @@
+@model SongPlayDto
+@{
+    ViewData["Title"] = Model.Title;
+    var bars = LevelUi.Waveform(Model.Id, Model.RequiredLevel);
+}
+
+<a class="back-link" asp-controller="Home" asp-action="Index">Keşfet'e dön</a>
+
+<article class="player @LevelUi.TierClass(Model.RequiredLevel)" data-player>
+    <img class="player-cover" src="@Model.AlbumCoverImageUrl" alt="@Model.Title albüm kapağı" width="420" height="420" />
+
+    <div>
+        <span class="tier-chip">@Model.RequiredLevel</span>
+        <span class="player-quality">@LevelUi.Quality(Model.RequiredLevel)</span>
+
+        <h1 class="player-title">@Model.Title</h1>
+        <p class="player-artist">@Model.AlbumArtistName</p>
+
+        <div class="player-controls">
+            <button type="button" class="player-toggle" data-toggle aria-label="Çal">
+                <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" /></svg>
+                <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor" /></svg>
+            </button>
+
+            <div class="wave player-wave" data-wave role="slider" tabindex="0"
+                 aria-label="Parçadaki konum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                @for (var i = 0; i < bars.Length; i++)
+                {
+                    <span style="--h:@bars[i]%; --i:@i"></span>
+                }
+            </div>
+        </div>
+
+        <div class="player-time">
+            <span data-current>0:00</span>
+            <span data-duration>0:00</span>
+        </div>
+
+        <audio data-audio preload="metadata" src="@Model.AudioUrl"></audio>
+    </div>
+</article>
+
+@section Scripts {
+    <script src="~/js/player.js" asp-append-version="true"></script>
+}

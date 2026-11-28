@@ -1,0 +1,25 @@
+@model SubscriptionLevel?
+
+<ol class="ladder" aria-label="Abonelik paketleri">
+    @foreach (var level in Enum.GetValues<SubscriptionLevel>())
+    {
+        var reached = Model is not null && Model >= level;
+        var isCurrent = Model == level;
+
+        <li class="ladder-step @LevelUi.TierClass(level) @(reached ? "is-reached" : "") @(isCurrent ? "is-current" : "")"
+            aria-current="@(isCurrent ? "step" : null)">
+            @if (isCurrent)
+            {
+                <span class="ladder-you">Senin paketin</span>
+            }
+            <span class="wave" aria-hidden="true">
+                @foreach (var height in LevelUi.Waveform(31, level))
+                {
+                    <span style="--h:@height%"></span>
+                }
+            </span>
+            <span class="ladder-name">@level.GetDisplayName()</span>
+            <span class="ladder-quality">@LevelUi.Quality(level)</span>
+        </li>
+    }
+</ol>

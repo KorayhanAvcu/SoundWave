@@ -1,31 +1,741 @@
-html {
-  font-size: 14px;
+/* ==========================================================
+   SoundWave — paket seviyesi = ses çözünürlüğü
+   Her paketin kendi rengi var; dalga formları paket
+   yükseldikçe sıklaşır (16 → 64 çubuk).
+   ========================================================== */
+
+:root {
+    --bg: #F2F1FA;
+    --surface: #FFFFFF;
+    --ink: #1B1838;
+    --muted: #625F86;
+    --line: #DEDCEE;
+
+    --free: #7D8299;
+    --standard: #2F6BFF;
+    --premium: #E3336D;
+    --diamond: #7A3CF0;
+
+    --tier: var(--ink);
+    --font: "Bricolage Grotesque", system-ui, sans-serif;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
+.tier-free     { --tier: var(--free); }
+.tier-standard { --tier: var(--standard); }
+.tier-premium  { --tier: var(--premium); }
+.tier-diamond  { --tier: var(--diamond); }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
+html { font-size: 16px; }
 
 body {
-  margin-bottom: 60px;
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-optical-sizing: auto;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+a { color: var(--standard); }
+
+:focus-visible {
+    outline: 3px solid var(--diamond);
+    outline-offset: 3px;
+    border-radius: 8px;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(242, 241, 250, 0.86);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+}
+
+.header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    min-height: 68px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+}
+
+.brand svg { width: 28px; height: 28px; }
+
+.page {
+    min-height: 70vh;
+    padding-top: 44px;
+    padding-bottom: 72px;
+}
+
+.site-footer {
+    padding-bottom: 32px;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+/* ---------- Hesap (UserBadge) ---------- */
+
+.account {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.account form { margin: 0; }
+.account-name { font-weight: 600; }
+
+.tier-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 11px;
+    border-radius: 999px;
+    background: var(--tier);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ---------- Butonlar ---------- */
+
+.link-button {
+    padding: 4px 2px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.link-button:hover { color: var(--ink); }
+
+.btn-pill,
+.btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.btn-pill {
+    border: 0;
+    background: var(--ink);
+    color: #fff;
+}
+
+.btn-pill:hover { background: var(--diamond); color: #fff; }
+
+.btn-ghost {
+    border: 2px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+}
+
+.btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+
+.btn-pill:active,
+.btn-ghost:active { transform: scale(0.97); }
+
+.btn-block { width: 100%; padding-block: 13px; }
+
+/* ---------- Dalga formu ---------- */
+
+.wave {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 36px;
+    overflow: hidden;
+    color: var(--tier);
+}
+
+/* Yoğun dalgalar (44 ve 64 çubuk) dar alanlara sığsın */
+.tier-premium .wave,
+.tier-diamond .wave { gap: 1px; }
+
+.wave > span {
+    flex: 1 1 0;
+    min-width: 1px;
+    height: var(--h);
+    border-radius: 2px;
+    background: currentColor;
+}
+
+/* ---------- Keşfet: üst bölüm ---------- */
+
+.hero { margin-bottom: 64px; }
+
+.hero-hello {
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: 1.15rem;
+}
+
+.hero-title {
+    max-width: 17ch;
+    margin: 0 0 36px;
+    font-size: clamp(2.3rem, 5.4vw, 4rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+}
+
+/* ---------- Paket basamakları (TierLadder) ---------- */
+
+.ladder {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ladder-step {
+    position: relative;
+    padding: 18px 16px 16px;
+    border: 2px solid transparent;
+    border-radius: 18px;
+    background: var(--surface);
+    opacity: 0.5;
+}
+
+.ladder-step .wave { height: 44px; margin-bottom: 14px; }
+.ladder-step.is-reached { opacity: 1; }
+.ladder-step.is-current { border-color: var(--tier); }
+
+.ladder-name {
+    display: block;
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.ladder-quality {
+    display: block;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.ladder-you {
+    position: absolute;
+    top: -12px;
+    left: 14px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--tier);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+/* ---------- Keşfet: paket bölümleri ---------- */
+
+.tier-section { margin-top: 52px; }
+
+.tier-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-bottom: 8px;
+    padding-bottom: 12px;
+    border-bottom: 3px solid var(--tier);
+}
+
+.tier-head h2 {
+    margin: 0;
+    color: var(--tier);
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+}
+
+.tier-head p { margin: 0; color: var(--muted); }
+
+.tier-head .tier-lock {
+    margin-left: auto;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+/* ---------- Parça listesi ---------- */
+
+.tracks {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.track {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1.3fr) minmax(0, 1fr) 52px 112px;
+    align-items: center;
+    gap: 20px;
+    padding: 10px 12px;
+    border-radius: 14px;
+}
+
+.track:hover { background: var(--surface); }
+
+.track-cover {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    background: var(--line);
+    object-fit: cover;
+}
+
+.track-title,
+.track-artist {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.track-title { font-weight: 700; }
+
+.track-artist {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.track-album { margin-left: 6px; opacity: 0.7; }
+
+.track .wave { height: 28px; }
+
+.track-time {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.track-action { justify-self: end; }
+
+.track.is-locked .track-cover,
+.track.is-locked .wave {
+    filter: grayscale(1);
+    opacity: 0.4;
+}
+
+.track.is-locked .track-title { color: var(--muted); }
+
+.play-btn,
+.unlock-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.play-btn { background: var(--tier); color: #fff; }
+.play-btn:hover { color: #fff; filter: brightness(1.1); }
+
+.unlock-btn {
+    border: 2px solid var(--line);
+    color: var(--ink);
+}
+
+.unlock-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+.play-btn svg,
+.unlock-btn svg { width: 14px; height: 14px; }
+
+.empty-state { color: var(--muted); font-size: 1.1rem; }
+
+/* ---------- Çalma sayfası ---------- */
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 28px;
+    color: var(--muted);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.back-link:hover { color: var(--ink); }
+
+.player {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    align-items: center;
+    gap: 56px;
+}
+
+.player-cover {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 28px;
+    object-fit: cover;
+    box-shadow: 0 34px 70px -24px color-mix(in srgb, var(--tier) 60%, transparent);
+}
+
+.player-quality {
+    margin-left: 8px;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.player-title {
+    margin: 18px 0 6px;
+    font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+}
+
+.player-artist {
+    margin: 0 0 36px;
+    color: var(--muted);
+    font-size: 1.25rem;
+}
+
+.player-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.player-toggle {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--tier);
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+.player-toggle:active { transform: scale(0.94); }
+.player-toggle svg { width: 26px; height: 26px; }
+.player-toggle .icon-pause { display: none; }
+.player.is-playing .icon-play { display: none; }
+.player.is-playing .icon-pause { display: block; }
+
+.player-wave {
+    flex: 1;
+    height: 92px;
+    color: var(--line);
+    cursor: pointer;
+}
+
+.player-wave > span {
+    transform-origin: center;
+    animation: bar-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 12ms);
+}
+
+.player-wave > span.is-played { background: var(--tier); }
+
+@keyframes bar-rise {
+    from { transform: scaleY(0.08); }
+}
+
+.player-time {
+    display: flex;
+    justify-content: space-between;
+    margin: 10px 0 0 92px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Giriş / Kayıt ---------- */
+
+.auth {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 580px;
+    overflow: hidden;
+    border-radius: 28px;
+    background: var(--surface);
+}
+
+.auth-art {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 48px;
+    background: var(--ink);
+    color: #fff;
+}
+
+.auth-art-line {
+    max-width: 13ch;
+    margin: 0;
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+}
+
+.auth-tiers { display: grid; gap: 20px; }
+.auth-tier .wave { height: 30px; }
+
+.auth-tier-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 6px;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.85rem;
+}
+
+.auth-tier-label strong { color: #fff; }
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 48px 32px;
+}
+
+.auth-form h1 {
+    margin: 0 0 6px;
+    font-size: 2.3rem;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+}
+
+.auth-sub { margin: 0 0 28px; color: var(--muted); }
+
+.field { margin-bottom: 18px; }
+
+.field label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.field input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+}
+
+.field input:focus {
+    outline: none;
+    border-color: var(--diamond);
+    background: #fff;
+}
+
+.field-error {
+    display: block;
+    margin-top: 4px;
+    color: var(--premium);
+    font-size: 0.85rem;
+}
+
+.form-errors { color: var(--premium); font-weight: 600; }
+.form-errors ul { margin: 0 0 16px; padding-left: 18px; }
+
+.notice {
+    margin-bottom: 22px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--standard) 12%, #fff);
+    font-weight: 600;
+}
+
+.auth-switch { margin: 20px 0 0; color: var(--muted); }
+
+.demo-accounts {
+    margin-top: 28px;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.demo-accounts summary { font-weight: 600; cursor: pointer; }
+.demo-accounts ul { margin: 10px 0 0; padding-left: 18px; }
+
+/* Paket seçimi (Kayıt) */
+
+.package-picker {
+    margin: 0 0 24px;
+    padding: 0;
+    border: 0;
+}
+
+.package-picker legend {
+    margin-bottom: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.package-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.package-option {
+    position: relative;
+    display: block;
+    padding: 12px 14px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.package-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.package-option:has(input:checked) {
+    border-color: var(--tier);
+    background: color-mix(in srgb, var(--tier) 9%, #fff);
+}
+
+.package-option:has(input:focus-visible) {
+    outline: 3px solid var(--diamond);
+    outline-offset: 2px;
+}
+
+.package-name {
+    display: block;
+    color: var(--tier);
+    font-weight: 800;
+}
+
+.package-quality {
+    display: block;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+/* ---------- Paketini yükselt (AccessDenied) ---------- */
+
+.denied {
+    max-width: 880px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.denied-lock {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+}
+
+.denied-lock svg { width: 34px; height: 34px; }
+
+.denied-title {
+    max-width: 18ch;
+    margin: 0 auto 14px;
+    font-size: clamp(2rem, 4.4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+}
+
+.denied-text {
+    max-width: 52ch;
+    margin: 0 auto 40px;
+    color: var(--muted);
+    font-size: 1.1rem;
+}
+
+.denied .ladder {
+    margin-bottom: 40px;
+    text-align: left;
+}
+
+.denied-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.denied-actions form { margin: 0; }
+
+/* ---------- Mobil ---------- */
+
+@media (max-width: 820px) {
+    .player { grid-template-columns: 1fr; gap: 28px; }
+    .player-cover { max-width: 360px; }
+    .auth { grid-template-columns: 1fr; }
+    .auth-art { padding: 32px 24px; }
+    .auth-form { padding: 36px 24px; }
+}
+
+@media (max-width: 720px) {
+    .ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; }
+
+    .track {
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        gap: 12px;
+        padding-inline: 4px;
+    }
+
+    .track-cover { width: 48px; height: 48px; }
+    .track .wave,
+    .track-time { display: none; }
+
+    .player-wave { height: 72px; }
+    .player-toggle { width: 60px; height: 60px; }
+    .player-time { margin-left: 80px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
 }

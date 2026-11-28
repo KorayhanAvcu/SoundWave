@@ -1,0 +1,77 @@
+@model RegisterDto
+@{
+    ViewData["Title"] = "Kayıt ol";
+}
+
+<div class="auth">
+    <aside class="auth-art" aria-hidden="true">
+        <p class="auth-art-line">Dört paket, dört farklı ses kalitesi.</p>
+
+        <div class="auth-tiers">
+            @foreach (var level in Enum.GetValues<SubscriptionLevel>())
+            {
+                <div class="auth-tier @LevelUi.TierClass(level)">
+                    <span class="wave">
+                        @foreach (var height in LevelUi.Waveform(7, level))
+                        {
+                            <span style="--h:@height%"></span>
+                        }
+                    </span>
+                    <span class="auth-tier-label">
+                        <strong>@level.GetDisplayName()</strong>
+                        <span>@LevelUi.Quality(level)</span>
+                    </span>
+                </div>
+            }
+        </div>
+    </aside>
+
+    <section class="auth-form">
+        <h1>Kayıt ol</h1>
+        <p class="auth-sub">Paketini seç, hemen dinlemeye başla.</p>
+
+        <form asp-action="Register" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="form-errors"></div>
+
+            <div class="field">
+                <label asp-for="UserName"></label>
+                <input asp-for="UserName" autocomplete="username" />
+                <span asp-validation-for="UserName" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" autocomplete="email" />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Password"></label>
+                <input asp-for="Password" autocomplete="new-password" />
+                <span asp-validation-for="Password" class="field-error"></span>
+            </div>
+
+            <fieldset class="package-picker">
+                <legend>Paket</legend>
+                <div class="package-options">
+                    @foreach (var level in Enum.GetValues<SubscriptionLevel>())
+                    {
+                        <label class="package-option @LevelUi.TierClass(level)">
+                            <input type="radio" asp-for="Package" value="@level" />
+                            <span class="package-name">@level.GetDisplayName()</span>
+                            <span class="package-quality">@LevelUi.Quality(level)</span>
+                        </label>
+                    }
+                </div>
+            </fieldset>
+
+            <button type="submit" class="btn-pill btn-block">Kayıt ol</button>
+        </form>
+
+        <p class="auth-switch">Zaten hesabın var mı? <a asp-action="Login">Giriş yap</a></p>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,20 @@
+﻿@model UserBadgeViewModel
+
+<nav class="account" aria-label="Hesap">
+    @if (Model.IsAuthenticated)
+    {
+        <span class="account-name">@Model.UserName</span>
+        @if (Model.Level is not null)
+        {
+            <span class="tier-chip @LevelUi.TierClass(Model.Level.Value)">@Model.Level Üye</span>
+        }
+        <form asp-controller="Auth" asp-action="Logout" method="post">
+            <button type="submit" class="link-button">Çıkış yap</button>
+        </form>
+    }
+    else
+    {
+        <a class="link-button" asp-controller="Auth" asp-action="Login">Giriş yap</a>
+        <a class="btn-pill" asp-controller="Auth" asp-action="Register">Kayıt ol</a>
+    }
+</nav>
