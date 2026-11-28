@@ -5,6 +5,7 @@
 ## İçindekiler
 
 - [Özellikler](#özellikler)
+- [Ekran görüntüleri](#ekran-görüntüleri)
 - [Görsel mimari](#görsel-mimari)
 - [Abonelik ve erişim matrisi](#abonelik-ve-erişim-matrisi)
 - [Teknolojiler ve katmanlar](#teknolojiler-ve-katmanlar)
@@ -28,9 +29,45 @@
 - Şarkı oynatımı, oynatma başladığında dinlenme sayacı güncellemesi ve yönetici paneli.
 - İlk API başlangıcında migration’ların uygulanması ve örnek verilerin eklenmesi.
 
+## Ekran görüntüleri
+
+Görüntüler `docs/screenshots/` klasöründedir ve demo hesaplarıyla yerel ortamda alınmıştır.
+
+### Kullanıcı tarafı
+
+| Giriş | Kayıt (paket seçimi) |
+|---|---|
+| ![Giriş](docs/screenshots/kullanici-giris.png) | ![Kayıt](docs/screenshots/kullanici-kayit.png) |
+
+**Keşfet** (Diamond hesabı): paket seviyesine göre gruplanmış katalog, arama ve paket rozetleri.
+
+![Keşfet](docs/screenshots/kullanici-kesfet.png)
+
+**Tüm şarkılar**: arama, paket filtresi ve sayfalama.
+
+![Tüm şarkılar](docs/screenshots/kullanici-tum-sarkilar.png)
+
+**Oynatıcı**: oynatma başlayınca dinlenme sayacı artar.
+
+![Oynatıcı](docs/screenshots/kullanici-oynatici.png)
+
+**Paket yükseltme sayfası** (Free hesabı yetkisiz içeriğe girince):
+
+![Erişim engeli](docs/screenshots/kullanici-erisim-engeli.png)
+
+### Yönetici paneli (`/Admin`)
+
+| Genel bakış | Şarkılar |
+|---|---|
+| ![Admin genel bakış](docs/screenshots/admin-panel.png) | ![Admin şarkılar](docs/screenshots/admin-sarkilar.png) |
+
+| Yeni şarkı formu | Kullanıcılar ve paket değiştirme |
+|---|---|
+| ![Şarkı formu](docs/screenshots/admin-sarki-formu.png) | ![Admin kullanıcılar](docs/screenshots/admin-kullanicilar.png) |
+
 ## Görsel mimari
 
-Proje içinde ekran görüntüsü dosyası bulunmadığından README’de kaynak kodla eşleşen Mermaid diyagramları kullanılmıştır. GitHub bu diyagramları görsel olarak işler.
+Aşağıdaki Mermaid diyagramları kaynak kodla eşleşir; GitHub bunları görsel olarak işler.
 
 ### Katmanlar ve istek akışı
 
@@ -177,7 +214,7 @@ Bu kimlik bilgileri yalnızca yerel örnek veriler içindir. Seeder her açılı
 | `PUT` | `/api/admin/users/{id}/package` | Kullanıcı paketini değiştirir; yeni rol sonraki girişte token’a yansır |
 | `GET/POST/PUT/DELETE` | `/api/admin/songs` | Yönetici şarkı listeleme ve kataloğu yönetme uçları |
 
-API OpenAPI belgesi geliştirme ortamında `/openapi/v1.json` yolunda sunulur. MVC arayüzünde `/Auth/AccessDenied` yetkisiz içerik mesajını, `/Admin` ise yönetici panelini açar.
+API OpenAPI belgesi geliştirme ortamında `/openapi/v1.json` yolunda sunulur. MVC arayüzünde `/Auth/AccessDenied` yetkisiz içerik mesajını, `/Admin` ise yönetici panelini açar (yönetici panelinin kod rehberi için bkz. [ADMIN_PANEL_REHBERI.md](ADMIN_PANEL_REHBERI.md)).
 
 ## Veri modeli ve örnek veriler
 
@@ -197,7 +234,8 @@ SoundWave.DataAccess/  EF Core DbContext, SQL Server, migration ve seed
 SoundWave.Dto/         API istek/yanıt modelleri
 SoundWave.Entity/      Identity ve müzik alan modelleri
 SoundWave.Shared/      Paket enum’u, policy’ler ve claim yardımcıları
-SoundWave.WebUI/       MVC controller’ları, Razor görünümleri ve oynatıcı
+SoundWave.WebUI/       MVC controller’ları, Razor görünümleri, ViewComponent’ler ve Admin area
+docs/screenshots/      README ekran görüntüleri
 ```
 
 ## Lisans notu

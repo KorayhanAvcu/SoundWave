@@ -1,63 +1,32 @@
 # SoundWave: Yapılacaklar
 
-Durum: 26.11.2026, `Add project files.` commit'ine göre.
+Durum: 28.11.2026. Çekirdek özellikler, WebUI ve yönetici paneli tamamlandı; kalanlar teslim öncesi kontrollerdir.
 
 ## Tamamlananlar
 
 - [x] Solution ve 7 proje (Shared, Entity, Dto, DataAccess, Business, API, WebUI), paketler ve referanslar
-- [x] Entity'ler: Artist, Album, Song, AppUser, AppRole
-- [x] `SubscriptionLevel` enum ve `GetDisplayName` uzantısı
-- [x] `AppDbContext`, `AddDataAccess`, `InitialCreate` migration, veritabanı
-- [x] DTO'lar: Login, Register, TokenResponse, SongList, SongPlay
-- [x] Seed kodu: 4 rol, 4 kullanıcı, her seviyeden 3 şarkı
-- [x] Git deposu
+- [x] Entity'ler, `SubscriptionLevel` enum'u, `AppDbContext`, migration ve veritabanı
+- [x] Seed: 4 sanatçı, 5 albüm, 58 şarkı; Free/Standard/Premium/Diamond ve admin hesapları
+- [x] DTO'lar (Auth, Songs, Admin, `PagedResult`); `SongPlayDto`'da `RequiredLevel`
+- [x] Business: `AddBusiness`, `TokenService`, `AuthService`, `SongService`, `AdminService`, Mapster eşlemeleri
+- [x] API: JWT Bearer, paket policy'leri, Auth/Songs/Admin controller'ları, çalma için 403 kontrolü
+- [x] WebUI altyapı: typed `HttpClient`, HttpOnly JWT cookie, `TokenHandler`, 401/403 yönlendirmeleri
+- [x] WebUI sayfalar: giriş, kayıt (paket seçimi), keşfet, tüm şarkılar (arama, filtre, sayfalama), oynatıcı, erişim engeli/yükseltme sayfası
+- [x] Navbar kullanıcı adı ve paket rozeti, footer lisans notu
+- [x] ViewComponent'ler: Pager, TierLadder, TrackRow, UserBadge
+- [x] Admin area: genel bakış, şarkı CRUD (arama ve sayfalama), kullanıcı paket değiştirme; AdminSidebar, StatCard, AlbumSelect ViewComponent'leri
+- [x] `README.md`: kurulum, demo hesapları, API uçları, ekran görüntüleri
 
-## 1. Seed ve veri
+## Teslim öncesi
 
-- [ ] Eski demo veriyi sil: `DELETE FROM Artists WHERE Name = N'Demo Sanatçı';`
-- [ ] API'yi çalıştır, 12 gerçek parçanın eklendiğini kontrol et
-- [ ] `SongPlayDto`'ya `RequiredLevel` ekle
+- [ ] Erişim matrisi testi: 4 kullanıcı × 4 seviye (WebUI ve API'den, 403 beklenen hücreler dahil)
+- [ ] Postman/`.http` ile API testi: login, liste, çalma, admin uçları
+- [ ] Müzik çalar ve dinlenme sayacının tarayıcıda son kontrolü
+- [ ] Paket yükseltme sonrası yeni token'ın üretildiğini doğrula (şu an yeni rol sonraki girişte yansıyor)
+- [ ] Admin paneli yetki testi: Admin olmayan kullanıcı `/Admin` ve `/api/admin/*` için engellenmeli
 
-## 2. Business
+## İsteğe bağlı
 
-- [ ] `DependencyInjection.cs` içinde `AddBusiness`
-- [ ] JWT ayarları: Issuer, Audience, süre `appsettings.json`'da; gizli anahtar User Secrets'ta
-- [ ] `TokenService` (`JwtSecurityTokenHandler`): `NameIdentifier`, `Name`, `Email`, `Role` claim'leri
-- [ ] `AuthService`: kayıt (seçilen paketin rolünü ata) ve giriş
-- [ ] `SongService`: liste (`ProjectToType`), çalma, `PlayCount` artırma
-
-## 3. API
-
-- [ ] `AddJwtBearer` ve `UseAuthentication()` (`UseAuthorization()`'dan önce)
-- [ ] Policy'ler: `CanListenStandard`, `CanListenPremium`, `CanListenDiamond`
-- [ ] `AuthController`: register, login
-- [ ] `SongsController`: liste ve çalma
-- [ ] Çalma action'ında `song.RequiredLevel` kontrolü, yetki yoksa 403
-- [ ] `AudioUrl` yalnızca yetki kontrolünden sonra dönsün
-- [ ] Postman testi: 4 kullanıcıyla token ve erişim
-
-## 4. WebUI: altyapı
-
-- [ ] Typed `HttpClient` servisleri (WebUI veritabanına erişmez)
-- [ ] JWT'yi HttpOnly cookie'de (`access_token`) sakla
-- [ ] `AddJwtBearer`: `OnMessageReceived` ile token'ı cookie'den oku
-- [ ] `OnChallenge` → `/Auth/Login`, `OnForbidden` → `/Auth/AccessDenied`
-- [ ] `TokenHandler : DelegatingHandler` ile API isteklerine Bearer ekle
-- [ ] API'den gelen 401 ve 403 yanıtlarını ele al
-
-## 5. WebUI: sayfalar
-
-- [ ] `/Auth/Login`, `/Auth/Register` (paket seçimi), çıkış
-- [ ] Keşfet sayfası: tüm şarkılar ve seviye rozetleri
-- [ ] Yetkiye göre "Çal" veya "Kilidi Aç" butonu
-- [ ] Müzik çalar (Fetch API veya jQuery)
-- [ ] `/Auth/AccessDenied` sayfası; URL'den yetkisiz erişim buraya düşsün (örn. `/Song/ListenHiFi/12`)
-- [ ] Paket yükseltme sayfası (rol değişince yeni token üret)
-- [ ] Navbar: kullanıcı adı ve paket rozeti (örn. "Diamond Üye")
-- [ ] ViewComponent'ler: SongList, UserBadge, PopularSongs, Player
-- [ ] Footer: "Kevin MacLeod (incompetech.com), CC BY 4.0"
-
-## 6. Teslim öncesi
-
-- [ ] Erişim matrisi testi: 4 kullanıcı × 4 seviye
-- [ ] `README.md`: kurulum, test kullanıcıları, ekran görüntüleri
+- [ ] `PopularSongs` ViewComponent'i ve `Player` ViewComponent'i (oynatıcı şu an `Song/Listen` görünümünde)
+- [ ] Birim/entegrasyon testi projesi
+- [ ] Depoya lisans dosyası ekle
